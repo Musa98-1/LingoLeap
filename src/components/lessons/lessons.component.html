@@ -1,0 +1,110 @@
+<div class="animate-fade-in">
+  @if (!selectedTopic()) {
+    <div class="text-center mb-12">
+      <h1 class="text-4xl font-bold text-secondary-600 dark:text-secondary-400">{{ languageService.get('lessonsTitle')() }}</h1>
+      <p class="mt-4 text-lg text-slate-600 dark:text-slate-400">{{ languageService.get('lessonsSubtitle')() }}</p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+      @for (topic of topics; track topic.id) {
+        <button (click)="selectTopic(topic)" class="group relative p-8 rounded-2xl shadow-lg hover:shadow-2xl text-white text-center flex flex-col items-center justify-center transform hover:-translate-y-2 transition-all duration-300 cursor-pointer" 
+                [class]="topic.color">
+          <i class="fa-solid {{ topic.icon }} text-5xl mb-4 transition-transform duration-300 group-hover:scale-110"></i>
+          <h2 class="text-2xl font-bold">{{ languageService.get(topic.nameKey)() }}</h2>
+        </button>
+      }
+    </div>
+  } @else {
+    <div>
+      <button (click)="goBack()" class="mb-8 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-white font-bold py-2 px-4 rounded-full transition-transform transform active:scale-95">
+        <i class="fa-solid fa-arrow-left mr-2"></i> {{ languageService.get('backToTopics')() }}
+      </button>
+
+      @switch (selectedTopic()) {
+        @case ('alphabet') {
+          <div class="text-center mb-8 animate-fade-in">
+            <h2 class="text-3xl font-bold text-sky-600 dark:text-sky-400">{{ languageService.get('topicAlphabet')() }}</h2>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 animate-slide-in-up">
+            @for (item of alphabetData; track item.letter) {
+              <div class="bg-white dark:bg-slate-800 rounded-lg shadow-md p-4 flex flex-col items-center text-center group transition duration-300 hover:shadow-xl hover:scale-105">
+                <img [src]="item.imageUrl" [alt]="item.exampleWord" class="w-24 h-24 object-cover rounded-lg mb-4">
+                <h3 class="text-4xl font-bold text-slate-800 dark:text-white">{{ item.letter }}</h3>
+                <p class="text-slate-500 dark:text-slate-400">{{ item.exampleWord }}</p>
+                <button (click)="speak(item.exampleWord)" class="mt-2 text-slate-400 hover:text-sky-500 text-xl opacity-0 group-hover:opacity-100 transition-opacity">
+                  <i class="fa-solid fa-volume-high"></i>
+                </button>
+              </div>
+            }
+          </div>
+        }
+        @case ('vocabulary') {
+          <div class="text-center mb-8 animate-fade-in">
+            <h2 class="text-3xl font-bold text-emerald-600 dark:text-emerald-400">{{ languageService.get('topicVocabulary')() }}</h2>
+          </div>
+          @for (category of vocabularyData; track category.nameKey) {
+            <div class="mb-10 animate-slide-in-up">
+              <h3 class="text-2xl font-semibold mb-4 text-slate-900 dark:text-white border-l-4 pl-3" [class]="category.color">{{ languageService.get(category.nameKey)() }}</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                @for (word of category.words; track word.word) {
+                  <div class="bg-white dark:bg-slate-800 rounded-lg shadow-md p-4 flex items-center justify-between group">
+                    <div>
+                      <h4 class="text-lg font-semibold text-slate-800 dark:text-white">{{ word.word }}</h4>
+                      <p class="text-sm text-slate-500 dark:text-slate-400">{{ word.translation }}</p>
+                    </div>
+                    <button (click)="speak(word.word)" class="text-slate-400 hover:text-emerald-500 text-xl opacity-50 group-hover:opacity-100 transition-opacity">
+                       <i class="fa-solid fa-volume-high"></i>
+                    </button>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        }
+        @case ('grammar') {
+           <div class="text-center mb-8 animate-fade-in">
+            <h2 class="text-3xl font-bold text-amber-600 dark:text-amber-400">{{ languageService.get('topicGrammar')() }}</h2>
+          </div>
+          <div class="max-w-3xl mx-auto space-y-8 animate-slide-in-up">
+            @for (lesson of grammarData; track lesson.titleKey) {
+              <div class="bg-white dark:bg-slate-800 p-6 rounded-lg shadow-lg border-t-4 border-amber-500">
+                <h3 class="text-2xl font-semibold text-slate-900 dark:text-white mb-3">{{ languageService.get(lesson.titleKey)() }}</h3>
+                <p class="text-slate-600 dark:text-slate-400 mb-4">{{ languageService.get(lesson.explanationKey)() }}</p>
+                <ul class="space-y-2">
+                  @for (example of lesson.examples; track example.en) {
+                    <li class="p-3 bg-slate-100 dark:bg-slate-700 rounded-md border-l-4 border-slate-300 dark:border-slate-500">
+                      <p class="font-semibold text-slate-800 dark:text-slate-200">{{ example.en }}</p>
+                      <p class="text-sm text-slate-500 dark:text-slate-400">{{ example.uz }}</p>
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
+          </div>
+        }
+        @case ('murphy') {
+           <div class="text-center mb-8 animate-fade-in">
+            <h2 class="text-3xl font-bold text-rose-600 dark:text-rose-400">{{ languageService.get('topicMurphy')() }}</h2>
+          </div>
+          <div class="max-w-4xl mx-auto space-y-8 animate-slide-in-up">
+            @for (lesson of murphyData; track lesson.unit) {
+              <div class="bg-white dark:bg-slate-800 p-6 rounded-lg shadow-lg border-l-4 border-rose-500">
+                <h3 class="text-2xl font-semibold text-slate-900 dark:text-white mb-3">
+                  <span class="text-rose-500 font-bold">Unit {{lesson.unit}}:</span> {{ languageService.get(lesson.titleKey)() }}
+                </h3>
+                <p class="text-slate-600 dark:text-slate-400 mb-4">{{ languageService.get(lesson.explanationKey)() }}</p>
+                <ul class="space-y-2">
+                  @for (example of lesson.examples; track example.en) {
+                    <li class="p-3 bg-slate-100 dark:bg-slate-700 rounded-md">
+                      <p class="font-semibold text-slate-800 dark:text-slate-200">{{ example.en }}</p>
+                      <p class="text-sm text-slate-500 dark:text-slate-400 italic mt-1">{{ example.uz }}</p>
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
+          </div>
+        }
+      }
+    </div>
+  }
+</div>

@@ -1,0 +1,148 @@
+<div class="animate-fade-in">
+  @if (!selectedExercise()) {
+    <div class="text-center mb-12">
+      <h1 class="text-4xl font-bold text-yellow-500 dark:text-yellow-400">{{ languageService.get('exercisesTitle')() }}</h1>
+      <p class="mt-4 text-lg text-slate-600 dark:text-slate-400">{{ languageService.get('exercisesSubtitle')() }}</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+      @for (exercise of exercises; track exercise.id) {
+        <button (click)="selectExercise(exercise)" class="group p-8 rounded-2xl shadow-lg hover:shadow-2xl text-white text-center flex flex-col items-center justify-center transform hover:-translate-y-2 transition-all duration-300" [class]="exercise.color">
+          <i class="fa-solid {{ exercise.icon }} text-5xl mb-4 transition-transform duration-300 group-hover:scale-110"></i>
+          <h2 class="text-2xl font-bold">{{ languageService.get(exercise.nameKey)() }}</h2>
+        </button>
+      }
+    </div>
+  } @else {
+    <div class="max-w-2xl mx-auto">
+      <button (click)="goBack()" class="mb-8 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-white font-bold py-2 px-4 rounded-full transition-transform transform active:scale-95">
+        <i class="fa-solid fa-arrow-left mr-2"></i> {{ languageService.get('backToExercises')() }}
+      </button>
+
+      <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl p-6 sm:p-8 relative min-h-[400px]">
+        @switch (selectedExercise()?.type) {
+          @case ('multiple-choice') {
+            @if (mc_currentQuestion()) {
+              <div class="text-center">
+                <div class="flex justify-center items-center mb-8">
+                  <div class="relative w-20 h-20">
+                      <svg class="w-full h-full" viewBox="0 0 100 100">
+                        <circle class="text-slate-200 dark:text-slate-600" stroke-width="10" stroke="currentColor" fill="transparent" r="45" cx="50" cy="50" />
+                        <circle class="text-yellow-400 transform -rotate-90 origin-center transition-all duration-1000 linear"
+                                stroke-width="10"
+                                stroke-dasharray="282.74"
+                                [style.stroke-dashoffset]="282.74 * (1 - mc_timer() / 30)"
+                                stroke-linecap="round"
+                                stroke="currentColor" fill="transparent" r="45" cx="50" cy="50" />
+                      </svg>
+                      <span class="absolute inset-0 flex items-center justify-center text-2xl font-bold text-slate-700 dark:text-slate-200">{{ mc_timer() }}</span>
+                    </div>
+                </div>
+
+                <div class="mb-6 min-h-[70px] flex items-center justify-center">
+                  <p class="text-xl sm:text-2xl font-semibold text-slate-800 dark:text-slate-100">{{ mc_currentQuestion().question }}</p>
+                </div>
+
+                <div class="space-y-4">
+                  @for (option of mc_currentQuestion().options; track option) {
+                    <button (click)="mc_selectAnswer(option)" [disabled]="mc_isAnswered()" class="w-full text-left p-4 rounded-lg transition-all duration-200 active:scale-[0.98]" [class]="mc_getButtonClass(option)">
+                      <div class="flex justify-between items-center w-full">
+                        <span>{{ option }}</span>
+                        @if (mc_isAnswered()) {
+                          @if (option === mc_currentQuestion().answer) {
+                            <i class="fa-solid fa-circle-check text-green-500"></i>
+                          } @else if (option === mc_selectedAnswer()) {
+                            <i class="fa-solid fa-circle-xmark text-red-500"></i>
+                          }
+                        }
+                      </div>
+                    </button>
+                  }
+                </div>
+
+                <div class="mt-6 text-center min-h-[6rem] flex items-center justify-center px-4">
+                   @if (mc_isAnswered() && mc_feedback()) {
+                    <div class="animate-fade-in">
+                      <p class="text-md font-semibold" 
+                         [class.text-green-600]="mc_feedback()?.correct" [class.dark:text-green-400]="mc_feedback()?.correct" 
+                         [class.text-red-600]="!mc_feedback()?.correct" [class.dark:text-red-400]="!mc_feedback()?.correct">
+                        <i class="fa-solid mr-2" 
+                           [class.fa-check-circle]="mc_feedback()?.correct" [class.fa-circle-xmark]="!mc_feedback()?.correct"></i>
+                        <span>{{ mc_feedback()?.text }}</span>
+                      </p>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          }
+          @case ('true-false') {
+             @if (tf_currentStatement()) {
+                <div class="text-center">
+                <div class="flex justify-center items-center mb-8">
+                    <div class="relative w-20 h-20">
+                      <svg class="w-full h-full" viewBox="0 0 100 100">
+                        <circle class="text-slate-200 dark:text-slate-600" stroke-width="10" stroke="currentColor" fill="transparent" r="45" cx="50" cy="50" />
+                        <circle class="text-yellow-400 transform -rotate-90 origin-center transition-all duration-1000 linear"
+                                stroke-width="10"
+                                stroke-dasharray="282.74"
+                                [style.stroke-dashoffset]="282.74 * (1 - tf_timer() / 30)"
+                                stroke-linecap="round"
+                                stroke="currentColor" fill="transparent" r="45" cx="50" cy="50" />
+                      </svg>
+                      <span class="absolute inset-0 flex items-center justify-center text-2xl font-bold text-slate-700 dark:text-slate-200">{{ tf_timer() }}</span>
+                    </div>
+                </div>
+
+                <div class="mb-8 min-h-[100px] flex items-center justify-center">
+                  <p class="text-xl sm:text-2xl font-semibold text-slate-800 dark:text-slate-100">{{ tf_currentStatement().statement }}</p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                  <button (click)="tf_selectAnswer(true)" [disabled]="tf_isAnswered()" class="w-full text-center p-6 rounded-lg transition-all duration-300 font-bold text-2xl active:scale-[0.98]" [class]="tf_getButtonClass(true)">
+                    <div class="flex justify-center items-center w-full gap-4">
+                        <span>True</span>
+                        @if (tf_isAnswered()) {
+                          @if (true === tf_currentStatement().answer) {
+                            <i class="fa-solid fa-circle-check text-green-500"></i>
+                          } @else if (true === tf_selectedAnswer()) {
+                            <i class="fa-solid fa-circle-xmark text-red-500"></i>
+                          }
+                        }
+                      </div>
+                  </button>
+                  <button (click)="tf_selectAnswer(false)" [disabled]="tf_isAnswered()" class="w-full text-center p-6 rounded-lg transition-all duration-300 font-bold text-2xl active:scale-[0.98]" [class]="tf_getButtonClass(false)">
+                    <div class="flex justify-center items-center w-full gap-4">
+                        <span>False</span>
+                        @if (tf_isAnswered()) {
+                          @if (false === tf_currentStatement().answer) {
+                            <i class="fa-solid fa-circle-check text-green-500"></i>
+                          } @else if (false === tf_selectedAnswer()) {
+                            <i class="fa-solid fa-circle-xmark text-red-500"></i>
+                          }
+                        }
+                      </div>
+                  </button>
+                </div>
+
+                <div class="mt-6 text-center min-h-[6rem] flex items-center justify-center px-4">
+                   @if (tf_isAnswered() && tf_feedback()) {
+                    <div class="animate-fade-in">
+                      <p class="text-md font-semibold" 
+                         [class.text-green-600]="tf_feedback()?.correct" [class.dark:text-green-400]="tf_feedback()?.correct" 
+                         [class.text-red-600]="!tf_feedback()?.correct" [class.dark:text-red-400]="!tf_feedback()?.correct">
+                        <i class="fa-solid mr-2" 
+                           [class.fa-check-circle]="tf_feedback()?.correct" [class.fa-circle-xmark]="!tf_feedback()?.correct"></i>
+                        <span>{{ tf_feedback()?.text }}</span>
+                      </p>
+                    </div>
+                  }
+                </div>
+              </div>
+             }
+          }
+        }
+      </div>
+    </div>
+  }
+</div>

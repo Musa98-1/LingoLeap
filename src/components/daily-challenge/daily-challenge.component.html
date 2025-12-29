@@ -1,0 +1,67 @@
+<div class="animate-fade-in max-w-2xl mx-auto">
+  <div class="text-center mb-12">
+    <h1 class="text-4xl font-bold text-tertiary-600 dark:text-tertiary-400">{{ languageService.get('challengeTitle')() }}</h1>
+    <p class="mt-4 text-lg text-slate-600 dark:text-slate-400">{{ languageService.get('challengeSubtitle')() }}</p>
+  </div>
+
+  <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl p-6 sm:p-8 relative overflow-hidden">
+    @if (isCompleted()) {
+      <div class="text-center animate-pop-in">
+        <div class="w-24 h-24 bg-green-100 dark:bg-green-900/50 rounded-full flex items-center justify-center mx-auto mb-6">
+          <i class="fa-solid fa-check-double text-5xl text-green-500"></i>
+        </div>
+        <h2 class="text-3xl font-bold text-slate-800 dark:text-white mb-4">{{ languageService.get('challengeComplete')() }}</h2>
+        <p class="text-lg font-bold text-tertiary-500 mb-4">{{ languageService.get('challengeXPEarned')() }}</p>
+        <p class="text-slate-600 dark:text-slate-400">
+          {{ languageService.get('challengeCompleted')() }}
+        </p>
+      </div>
+    } @else {
+      <div>
+        <h3 class="text-lg font-semibold text-slate-700 dark:text-slate-300 mb-2">
+          {{ currentChallenge().type === 'translate-en' ? languageService.get('challengeTranslateToEn')() : languageService.get('challengeTranslateToUz')() }}
+        </h3>
+        <div class="bg-slate-100 dark:bg-slate-700 p-4 rounded-lg mb-6">
+          <p class="text-xl sm:text-2xl font-bold text-slate-800 dark:text-slate-100 text-center">"{{ currentChallenge().question }}"</p>
+        </div>
+        
+        <form (submit)="$event.preventDefault(); checkAnswer()">
+          <textarea [(ngModel)]="userInput" name="userInput" [disabled]="isAnswered()" rows="3" class="w-full text-lg p-3 rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 focus:ring-tertiary-500 focus:border-tertiary-500"></textarea>
+          
+          @if (!isAnswered()) {
+            <div class="mt-6 text-center">
+              <button type="submit" [disabled]="!userInput()" class="bg-tertiary-500 hover:bg-tertiary-600 disabled:bg-slate-300 dark:disabled:bg-slate-600 text-white font-bold py-3 px-8 rounded-full text-lg transition-all transform active:scale-95">
+                {{ languageService.get('checkAnswer')() }}
+              </button>
+            </div>
+          }
+        </form>
+
+        @if (isAnswered()) {
+          <div class="mt-6 p-4 rounded-lg" [class.bg-green-100]="isCorrect()" [class.dark:bg-green-900/30]="isCorrect()" [class.bg-red-100]="!isCorrect()" [class.dark:bg-red-900/30]="!isCorrect()">
+            <div class="flex items-center gap-4">
+              <i class="fa-solid text-3xl" [class.fa-circle-check]="isCorrect()" [class.text-green-600]="isCorrect()" [class.fa-circle-xmark]="!isCorrect()" [class.text-red-600]="!isCorrect()"></i>
+              <div>
+                <h4 class="font-bold text-lg" [class.text-green-800]="isCorrect()" [class.dark:text-green-200]="isCorrect()" [class.text-red-800]="!isCorrect()" [class.dark:text-red-200]="!isCorrect()">
+                  {{ isCorrect() ? languageService.get('feedbackCorrect')() : languageService.get('feedbackIncorrect')() }}
+                </h4>
+                @if (!isCorrect()) {
+                  <p class="text-red-700 dark:text-red-300 mt-1">
+                    Correct answer: <span class="font-semibold">{{ currentChallenge().answer }}</span>
+                  </p>
+                }
+              </div>
+            </div>
+             @if (!isCorrect()) {
+                <div class="text-center mt-4">
+                    <button (click)="resetForTryAgain()" class="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-6 rounded-full">
+                        {{ languageService.get('playAgain')() }}
+                    </button>
+                </div>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

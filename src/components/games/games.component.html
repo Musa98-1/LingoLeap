@@ -1,0 +1,122 @@
+<div class="animate-fade-in">
+  @if (!selectedGame()) {
+    <div class="text-center mb-12">
+      <h1 class="text-4xl font-bold text-pink-500 dark:text-pink-400">{{ languageService.get('gamesTitle')() }}</h1>
+      <p class="mt-4 text-lg text-slate-600 dark:text-slate-400">{{ languageService.get('gamesSubtitle')() }}</p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-5xl mx-auto">
+      @for (game of games; track game.id) {
+        <button (click)="selectGame(game.id)" class="group p-8 rounded-2xl shadow-lg hover:shadow-2xl text-white text-center flex flex-col items-center justify-center transform hover:-translate-y-2 transition-all duration-300" [class]="game.color">
+          <i class="fa-solid {{ game.icon }} text-5xl mb-4 transition-transform duration-300 group-hover:scale-110"></i>
+          <h2 class="text-2xl font-bold">{{ languageService.get(game.nameKey)() }}</h2>
+        </button>
+      }
+    </div>
+  } @else {
+    <div>
+      <button (click)="goBack()" class="mb-8 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-white font-bold py-2 px-4 rounded-full transition-transform transform active:scale-95">
+        <i class="fa-solid fa-arrow-left mr-2"></i> {{ languageService.get('backToGames')() }}
+      </button>
+
+      @switch (selectedGame()) {
+        @case ('unscramble') {
+          <div class="max-w-3xl mx-auto bg-white dark:bg-slate-800 rounded-2xl shadow-2xl p-6 sm:p-8 relative">
+            <div class="text-center mb-6">
+              <p class="text-lg text-slate-600 dark:text-slate-400">{{ languageService.get('challengeTranslateToEn')() }}</p>
+              <p class="text-xl sm:text-2xl font-bold text-slate-800 dark:text-white mt-1">"{{ su_currentSentence().translation }}"</p>
+            </div>
+            <div class="min-h-[80px] bg-slate-100 dark:bg-slate-700 rounded-lg p-4 flex flex-wrap gap-2 items-center border-2 border-dashed border-slate-300 dark:border-slate-600" [class.animate-shake]="su_isIncorrect()">
+              @if (su_userSentence().length === 0 && !su_isCorrect()) { <span class="text-slate-400 dark:text-slate-500 italic">{{ languageService.get('gamesPlaceholder')() }}</span> }
+              @for (word of su_userSentence(); track $index) { <button (click)="su_removeWord($index)" class="bg-primary-500 text-white px-3 py-1 rounded-md shadow-md">{{ word }}</button> }
+            </div>
+            <div class="mt-6 min-h-[80px] flex flex-wrap gap-3 justify-center items-center">
+              @for (word of su_availableWords(); track $index) { <button (click)="su_addWord(word)" class="bg-white dark:bg-slate-600 text-slate-800 dark:text-white px-4 py-2 rounded-lg shadow-md">{{ word }}</button> }
+            </div>
+            <div class="mt-8 text-center">
+              @if (!su_isCorrect()) { <button (click)="su_checkSentence()" class="bg-pink-500 hover:bg-pink-600 text-white font-bold py-3 px-8 rounded-full text-lg"> {{ languageService.get('checkAnswer')() }} </button> }
+              @else { <button (click)="su_nextGame()" class="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-8 rounded-full text-lg"> {{ languageService.get('nextSentence')() }} <i class="fa-solid fa-arrow-right ml-2"></i> </button> }
+              @if (su_feedbackMessageKey()) {
+                <p class="mt-4 text-lg font-semibold"
+                  [class.text-green-600]="su_isCorrect()" [class.dark:text-green-400]="su_isCorrect()"
+                  [class.text-red-600]="su_isIncorrect()" [class.dark:text-red-400]="su_isIncorrect()">
+                  {{ languageService.get(su_feedbackMessageKey())() }}
+                </p>
+              }
+            </div>
+          </div>
+        }
+        @case ('word-circle') {
+          <div class="max-w-md mx-auto bg-white dark:bg-slate-800 rounded-2xl shadow-2xl p-6 sm:p-8 text-center relative">
+            @if(wc_isSolved()) {
+              <div class="animate-pop-in">
+                <i class="fa-solid fa-check-circle text-6xl text-green-500 mb-4"></i>
+                <h2 class="text-3xl font-bold text-slate-800 dark:text-white mb-4">{{ languageService.get('feedbackCorrect')() }}</h2>
+                <p class="text-lg text-slate-600 dark:text-slate-400">Loading next puzzle...</p>
+              </div>
+            } @else {
+              <p class="text-slate-600 dark:text-slate-400 mb-6">{{ languageService.get('wordJumbleInstruction')() }}</p>
+              <div class="h-32 w-full flex items-center justify-center mb-8">
+                <div 
+                  class="w-64 h-24 bg-slate-100 dark:bg-slate-700 flex items-center justify-center transition-all duration-500"
+                  [class.rounded-full]="wc_currentShape() === 'circle'"
+                  [class.rounded-lg]="wc_currentShape() === 'square'"
+                  [class.animate-shake]="wc_isIncorrect()">
+                  <p class="text-3xl font-bold tracking-widest h-10 text-slate-800 dark:text-white">{{ wc_currentInput() }}</p>
+                </div>
+              </div>
+              <div class="h-20 flex items-center justify-center gap-3 mb-6">
+                @for(letter of wc_availableLetters(); track $index) {
+                  <button (click)="wc_addLetter(letter, $index)" class="w-16 h-16 bg-slate-200 dark:bg-slate-600 rounded-lg text-2xl font-bold text-slate-700 dark:text-white shadow-md hover:bg-cyan-200 dark:hover:bg-cyan-700 transition-all duration-200 active:scale-90">{{ letter }}</button>
+                }
+              </div>
+              <div class="h-6 mb-4">
+                @if (wc_feedback() && !wc_isSolved()) {<p class="text-sm font-semibold text-blue-500">{{ wc_feedback() }}</p>}
+              </div>
+              <div class="flex items-center justify-center gap-4">
+                <button (click)="wc_shuffleLetters()" class="w-14 h-14 bg-slate-200 dark:bg-slate-600 text-slate-700 dark:text-white font-semibold rounded-full transition-transform transform active:scale-95 flex items-center justify-center text-xl"><i class="fa-solid fa-shuffle"></i></button>
+                <button (click)="wc_getHint()" class="w-14 h-14 bg-yellow-400 hover:bg-yellow-500 text-white font-semibold rounded-full transition-all transform active:scale-95 flex items-center justify-center text-xl"><i class="fa-solid fa-lightbulb"></i></button>
+                <button (click)="wc_submitWord()" [disabled]="wc_currentInput().length !== 5" class="px-8 py-3 bg-cyan-500 hover:bg-cyan-600 text-white font-bold rounded-full text-lg transition-transform transform active:scale-95 disabled:bg-slate-400 dark:disabled:bg-slate-600">Submit</button>
+                <button (click)="wc_removeLastLetter()" class="w-14 h-14 bg-slate-200 dark:bg-slate-600 text-slate-700 dark:text-white font-semibold rounded-full transition-transform transform active:scale-95 flex items-center justify-center text-xl"><i class="fa-solid fa-delete-left"></i></button>
+              </div>
+            }
+          </div>
+        }
+        @case ('word-match') {
+          <div class="max-w-2xl mx-auto text-center">
+            <div class="flex justify-between items-center mb-6">
+                 <p class="text-slate-600 dark:text-slate-400 text-left">{{ languageService.get('wordMatchInstruction')() }}</p>
+            </div>
+            <div class="relative">
+                @if(wm_isGameWon()) {
+                  <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl p-8 animate-pop-in relative overflow-hidden">
+                      <i class="fa-solid fa-burst text-8xl text-yellow-300 absolute -top-4 -left-4 -rotate-12 opacity-50 dark:opacity-30"></i>
+                      <i class="fa-solid fa-burst text-5xl text-yellow-300 absolute -bottom-2 -right-2 rotate-12 opacity-50 dark:opacity-30"></i>
+                      <h2 class="text-3xl font-bold text-green-500 mb-2">{{ languageService.get('wordMatchCongrats')() }}</h2>
+                      <p class="text-slate-600 dark:text-slate-400 mb-6">{{ languageService.get('wordMatchYouFound')() }}</p>
+                      <button (click)="initWordMatch()" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 px-8 rounded-full text-lg">{{ languageService.get('playAgain')() }}</button>
+                  </div>
+                } @else {
+                  <div class="grid grid-cols-4 gap-2">
+                    @for(word of wm_gridWords(); track word.id) {
+                      <button (click)="wm_selectWord(word)" 
+                              class="aspect-square flex items-center justify-center p-1 rounded-md text-sm sm:text-base font-semibold text-center transition-all duration-300"
+                              [class.bg-white]="word.state === 'visible'" [class.dark:bg-slate-700]="word.state === 'visible'"
+                              [class.hover:bg-slate-100]="word.state === 'visible'" [class.dark:hover:bg-slate-600]="word.state === 'visible'"
+                              [class.text-slate-800]="word.lang === 'en' && word.state !== 'selected'" [class.dark:text-white]="word.lang === 'en' && word.state !== 'selected'"
+                              [class.text-secondary-600]="word.lang === 'uz' && word.state !== 'selected'" [class.dark:text-secondary-300]="word.lang === 'uz' && word.state !== 'selected'"
+                              [class.bg-primary-500]="word.state === 'selected'" [class.text-white]="word.state === 'selected'"
+                              [class.ring-4]="word.state === 'selected'" [class.ring-primary-400]="word.state === 'selected'"
+                              [class.animate-shake]="word.state === 'incorrect'" [class.bg-red-500]="word.state === 'incorrect'" [class.text-white]="word.state === 'incorrect'"
+                              [class.opacity-0]="word.state === 'matched'" [class.scale-0]="word.state === 'matched'" [class.rotate-180]="word.state === 'matched'">
+                        {{ word.text }}
+                      </button>
+                    }
+                  </div>
+                }
+            </div>
+          </div>
+        }
+      }
+    </div>
+  }
+</div>

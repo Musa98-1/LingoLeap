@@ -1,0 +1,58 @@
+<div class="animate-fade-in max-w-2xl mx-auto">
+  <div class="text-center mb-12">
+    <h1 class="text-4xl font-bold text-primary-600 dark:text-primary-400">{{ languageService.get('tutorTitle')() }}</h1>
+    <p class="mt-4 text-lg text-slate-600 dark:text-slate-400">{{ languageService.get('tutorSubtitle')() }}</p>
+  </div>
+
+  <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl flex flex-col h-[60vh]">
+    <!-- Chat messages -->
+    <div #chatContainer class="flex-1 p-6 space-y-6 overflow-y-auto">
+      @for (message of messages(); track $index) {
+        <div class="flex items-end gap-3" [class.justify-start]="message.author === 'tutor'" [class.justify-end]="message.author === 'user'">
+          @if(message.author === 'tutor') {
+             <div class="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-600 flex items-center justify-center flex-shrink-0">
+               <i class="fa-solid fa-robot text-primary-600 dark:text-primary-400"></i>
+             </div>
+          }
+          <div class="max-w-xs lg:max-w-md p-3 rounded-2xl" 
+               [class.rounded-bl-none]="message.author === 'tutor'"
+               [class.rounded-br-none]="message.author === 'user'"
+               [class.bg-primary-600]="message.author === 'user'" 
+               [class.text-white]="message.author === 'user'"
+               [class.bg-slate-200]="message.author === 'tutor'"
+               [class.dark:bg-slate-700]="message.author === 'tutor'"
+               [class.text-slate-800]="message.author === 'tutor'"
+               [class.dark:text-slate-200]="message.author === 'tutor'">
+            <p class="text-sm leading-relaxed">{{ message.text }}</p>
+          </div>
+        </div>
+      }
+      @if (isLoading()) {
+        <div class="flex items-end gap-3 justify-start">
+           <div class="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-600 flex items-center justify-center flex-shrink-0">
+               <i class="fa-solid fa-robot text-primary-600 dark:text-primary-400"></i>
+            </div>
+           <div class="max-w-xs lg:max-w-md p-3 rounded-2xl rounded-bl-none bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200">
+             <div class="flex items-center space-x-2">
+                <div class="w-2 h-2 bg-slate-500 rounded-full animate-pulse"></div>
+                <div class="w-2 h-2 bg-slate-500 rounded-full animate-pulse [animation-delay:0.2s]"></div>
+                <div class="w-2 h-2 bg-slate-500 rounded-full animate-pulse [animation-delay:0.4s]"></div>
+             </div>
+           </div>
+        </div>
+      }
+    </div>
+    
+    <!-- Chat input -->
+    <div class="p-4 bg-slate-100 dark:bg-slate-900/50 border-t border-slate-200 dark:border-slate-700 rounded-b-2xl">
+      <form (submit)="sendMessage()" class="flex items-center space-x-4">
+        <input [(ngModel)]="userInput" name="userInput" type="text" [placeholder]="languageService.get('tutorPlaceholder')()" [disabled]="isLoading()"
+               class="flex-1 block w-full px-4 py-2 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-full shadow-sm placeholder-slate-400 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm">
+        <button type="submit" [disabled]="isLoading()"
+                class="inline-flex items-center justify-center h-10 w-10 rounded-full text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:bg-primary-400 dark:disabled:bg-primary-800 transition-transform transform active:scale-90">
+          <i class="fa-solid fa-paper-plane"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+</div>

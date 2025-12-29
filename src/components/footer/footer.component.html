@@ -1,0 +1,30 @@
+<footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800">
+  <div class="container mx-auto py-8 px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col md:flex-row justify-between items-center space-y-6 md:space-y-0">
+      <div class="flex items-center gap-3 text-center md:text-left">
+        <a routerLink="/" class="flex-shrink-0 flex items-center gap-2">
+          <i class="fa-solid fa-graduation-cap text-2xl text-primary-600"></i>
+        </a>
+        <p class="text-sm text-slate-500 dark:text-slate-400">&copy; {{ currentYear }} LingoLeap. {{ languageService.get('footerRights')() }}</p>
+      </div>
+      <div class="flex space-x-6">
+        <a href="#" class="text-slate-400 hover:text-primary-500 dark:hover:text-primary-400">
+          <span class="sr-only">Facebook</span>
+          <i class="fab fa-facebook-f text-xl"></i>
+        </a>
+        <a href="#" class="text-slate-400 hover:text-primary-500 dark:hover:text-primary-400">
+          <span class="sr-only">Instagram</span>
+          <i class="fab fa-instagram text-xl"></i>
+        </a>
+        <a href="#" class="text-slate-400 hover:text-primary-500 dark:hover:text-primary-400">
+          <span class="sr-only">Twitter</span>
+          <i class="fab fa-twitter text-xl"></i>
+        </a>
+        <a href="#" class="text-slate-400 hover:text-primary-500 dark:hover:text-primary-400">
+          <span class="sr-only">GitHub</span>
+          <i class="fab fa-github text-xl"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>

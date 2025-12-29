@@ -1,0 +1,54 @@
+<div class="animate-fade-in max-w-2xl mx-auto">
+  <div class="text-center mb-12">
+    <h1 class="text-4xl font-bold text-secondary-600 dark:text-secondary-400">{{ languageService.get('leaderboardTitle')() }}</h1>
+    <p class="mt-4 text-lg text-slate-600 dark:text-slate-400">{{ languageService.get('leaderboardSubtitle')() }}</p>
+  </div>
+
+  <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl overflow-hidden">
+    <!-- Top 3 Podiums -->
+    @if(users().length >= 3) {
+      <div class="p-6 bg-slate-50 dark:bg-slate-900/50 flex justify-center items-end gap-4 border-b border-slate-200 dark:border-slate-700">
+        <!-- 2nd Place -->
+        <div class="text-center">
+          <img [ngSrc]="users()[1].avatarUrl.replace('40/40', '80/80')" alt="user avatar" width="80" height="80" class="rounded-full mx-auto border-4 border-slate-300 dark:border-slate-500">
+          <h3 class="font-bold mt-2 text-slate-700 dark:text-slate-200">{{ users()[1].name }}</h3>
+          <div class="font-bold text-lg text-slate-500 dark:text-slate-400">2</div>
+        </div>
+        <!-- 1st Place -->
+        <div class="text-center mx-4">
+          <i class="fa-solid fa-crown text-3xl text-yellow-400 mb-2"></i>
+          <img [ngSrc]="users()[0].avatarUrl.replace('40/40', '100/100')" alt="user avatar" width="100" height="100" class="rounded-full mx-auto border-4 border-yellow-400">
+          <h3 class="font-bold mt-2 text-slate-800 dark:text-white">{{ users()[0].name }}</h3>
+          <div class="font-bold text-2xl text-yellow-500">1</div>
+        </div>
+        <!-- 3rd Place -->
+        <div class="text-center">
+          <img [ngSrc]="users()[2].avatarUrl.replace('40/40', '80/80')" alt="user avatar" width="80" height="80" class="rounded-full mx-auto border-4 border-amber-600 dark:border-amber-700">
+          <h3 class="font-bold mt-2 text-slate-700 dark:text-slate-200">{{ users()[2].name }}</h3>
+          <div class="font-bold text-lg text-amber-700 dark:text-amber-600">3</div>
+        </div>
+      </div>
+    }
+    
+    <!-- Leaderboard List -->
+    <ul class="divide-y divide-slate-200 dark:divide-slate-700">
+      @for (user of users(); track user.name) {
+        <li class="p-4 flex items-center transition-colors" [class.bg-primary-50]="user.isCurrentUser" [class.dark:bg-primary-500/10]="user.isCurrentUser">
+          <div class="w-10 text-center font-bold text-lg" [class.text-slate-500]="user.rank > 3" [class.dark:text-slate-400]="user.rank > 3" [class.text-yellow-500]="user.rank === 1" [class.text-slate-500]="user.rank === 2" [class.text-amber-600]="user.rank === 3">
+            {{ user.rank }}
+          </div>
+          <div class="flex items-center gap-4 flex-1 ml-4">
+            <img [ngSrc]="user.avatarUrl" alt="user avatar" width="40" height="40" class="rounded-full">
+            <span class="font-semibold text-slate-800 dark:text-slate-100">{{ user.name }}</span>
+            @if(user.isCurrentUser) {
+              <span class="text-xs font-bold text-primary-600 dark:text-primary-300 bg-primary-100 dark:bg-primary-500/20 px-2 py-0.5 rounded-full">YOU</span>
+            }
+          </div>
+          <div class="font-bold text-secondary-600 dark:text-secondary-400">
+            {{ user.xp.toLocaleString() }} XP
+          </div>
+        </li>
+      }
+    </ul>
+  </div>
+</div>
